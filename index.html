@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="images/LOFI LOGO.png">
+    <title>Cozy Focus | Lo-Fi Room</title>
+    <style>
+        /* 1. CSS Variables for Themes */
+        :root {
+            /* Default: Cozy Afternoon */
+            --bg-image: url('cozy_gif.gif');
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --bg-brightness: brightness(0.6);
+        }
+
+        body.theme-morning {
+            --bg-image: url('morning_gif.gif');
+            --glass-bg: rgba(255, 255, 255, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --bg-brightness: brightness(0.8);
+        }
+
+        body.theme-rain {
+            --bg-image: url('rain_gif.gif');
+            --glass-bg: rgba(10, 20, 30, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --bg-brightness: brightness(0.5);
+        }
+
+        body.theme-night {
+            --bg-image: url('night_gif.gif');
+            --glass-bg: rgba(0, 0, 0, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --bg-brightness: brightness(0.4);
+        }
+
+        /* 2. Global Reset & Background */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-image: var(--bg-image);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            backdrop-filter: var(--bg-brightness);
+            transition: background-image 0.5s ease-in-out, backdrop-filter 0.5s ease;
+        }
+
+        /* 3. Theme Switcher UI */
+        .vibe-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 10px;
+            border-radius: 50px;
+            display: flex;
+            gap: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .vibe-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .vibe-btn:hover, .vibe-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 4. Glassmorphism Timer Container */
+        .pomodoro-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px 60px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            margin-bottom: 30px;
+            z-index: 10;
+            width: 450px;
+            transition: all 0.5s ease;
+        }
+
+        /* Mode Selector Buttons */
+        .modes {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn:hover { color: white; }
+        .mode-btn.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+        }
+
+        .time-display {
+            font-size: 80px;
+            font-weight: bold;
+            margin: 10px 0 30px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Controls (Start, Pause, Reset) */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            padding: 10px 25px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 90px;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* YouTube Video Container */
+        .video-container {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            width: 560px;
+            max-width: 90vw;
+        }
+
+        iframe {
+            display: block;
+            width: 100%;
+            height: 315px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="vibe-selector">
+        <button class="vibe-btn active" id="vibe-default" onclick="setTheme('default')">☕ Cozy</button>
+        <button class="vibe-btn" id="vibe-morning" onclick="setTheme('theme-morning')">☀️ Morning</button>
+        <button class="vibe-btn" id="vibe-rain" onclick="setTheme('theme-rain')">🌧️ Rain</button>
+        <button class="vibe-btn" id="vibe-night" onclick="setTheme('theme-night')">🌙 Night</button>
+    </div>
+
+    <div class="pomodoro-container">
+        <div class="modes">
+            <button class="mode-btn active" id="btn-pomodoro" onclick="setMode('pomodoro')">Pomodoro</button>
+            <button class="mode-btn" id="btn-short" onclick="setMode('shortBreak')">Short Break</button>
+            <button class="mode-btn" id="btn-long" onclick="setMode('longBreak')">Long Break</button>
+        </div>
+
+        <div class="time-display" id="time">25:00</div>
+        
+        <div class="controls">
+            <button class="control-btn" id="start-btn" onclick="startTimer()">Start</button>
+            <button class="control-btn" id="pause-btn" onclick="pauseTimer()">Pause</button>
+            <button class="control-btn" id="reset-btn" onclick="resetTimer()">Reset</button>
+        </div>
+    </div>
+
+    <div class="video-container">
+        <iframe 
+            src="https://www.youtube.com/embed/jfKfPfyJRdk?controls=1" 
+            title="lofi hip hop radio - beats to relax/study to" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+        </iframe>
+    </div>
+
+    <script>
+        // --- THEME LOGIC ---
+        function setTheme(themeName) {
+            // Remove all theme classes from the body
+            document.body.className = '';
+            
+            // Add the new theme class (unless it's 'default', which uses root variables)
+            if (themeName !== 'default') {
+                document.body.classList.add(themeName);
+            }
+
+            // Update UI buttons to show which vibe is active
+            document.querySelectorAll('.vibe-btn').forEach(btn => btn.classList.remove('active'));
+            if (themeName === 'default') document.getElementById('vibe-default').classList.add('active');
+            if (themeName === 'theme-morning') document.getElementById('vibe-morning').classList.add('active');
+            if (themeName === 'theme-rain') document.getElementById('vibe-rain').classList.add('active');
+            if (themeName === 'theme-night') document.getElementById('vibe-night').classList.add('active');
+        }
+
+        // --- TIMER LOGIC (Unchanged from before) ---
+        const times = {
+            pomodoro: 25 * 60,
+            shortBreak: 5 * 60,
+            longBreak: 15 * 60
+        };
+
+        let currentMode = 'pomodoro';
+        let timeLeft = times[currentMode];
+        let timerId = null;
+        let isRunning = false;
+
+        const timeDisplay = document.getElementById('time');
+
+        function setMode(mode) {
+            pauseTimer();
+            currentMode = mode;
+            timeLeft = times[currentMode];
+            updateDisplay();
+
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            if (mode === 'pomodoro') document.getElementById('btn-pomodoro').classList.add('active');
+            if (mode === 'shortBreak') document.getElementById('btn-short').classList.add('active');
+            if (mode === 'longBreak') document.getElementById('btn-long').classList.add('active');
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timerId = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateDisplay();
+                    } else {
+                        clearInterval(timerId);
+                        isRunning = false;
+                        if (currentMode === 'pomodoro') alert("Great job! Take a break.");
+                        else alert("Break is over! Time to focus.");
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            if (isRunning) {
+                clearInterval(timerId);
+                isRunning = false;
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = times[currentMode];
+            updateDisplay();
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
